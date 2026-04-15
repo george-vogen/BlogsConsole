@@ -1,4 +1,5 @@
-﻿using NLog;
+﻿using System.Reflection;
+using NLog;
 string path = Directory.GetCurrentDirectory() + "//nlog.config";
 
 // create instance of Logger
@@ -48,6 +49,47 @@ do
     else if (choice == "3")
     {
         // Create a Post
+        Console.Write("Enter the name of the Blog to post to: ");
+        var name = Console.ReadLine();
+
+        if (db.Blogs.Any(b => b.Name.ToLower() == name.ToLower()))
+        {
+            string postName;
+            string postContent;
+
+            do
+            {
+                Console.Write("Enter the Name of the Post: ");
+                postName = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(postName))
+                {
+                    Console.WriteLine("Post Name cannot be empty. Please try again.");
+                }
+            } while (string.IsNullOrWhiteSpace(postName));
+
+            do
+            {
+                Console.Write("Enter the content for the Post: ");
+                postContent = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(postContent))
+                {
+                    Console.WriteLine("Post Content cannot be empty. Please try again.");
+                }
+            } while (string.IsNullOrWhiteSpace(postContent));
+
+            var blogs = db.Blogs.ToList();
+
+            var post = new Post { Title = postName, Content = postContent, Blog = blogs.First() };
+
+            db.AddPost(post);
+            logger.Info("Post added - {name} to {blog}", postName, name);
+        }
+        else
+        {
+            Console.WriteLine("Invalid name of a Blog");
+        }
     }
     else if (choice == "4")
     {
