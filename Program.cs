@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using Microsoft.EntityFrameworkCore;
 using NLog;
 string path = Directory.GetCurrentDirectory() + "//nlog.config";
 
@@ -52,7 +53,9 @@ do
         Console.Write("Enter the name of the Blog to post to: ");
         var name = Console.ReadLine();
 
-        if (db.Blogs.Any(b => b.Name.ToLower() == name.ToLower()))
+        var selectedBlog = db.Blogs.FirstOrDefault(b => b.Name.ToLower() == name.ToLower());
+
+        if (selectedBlog != null)
         {
             string postName;
             string postContent;
@@ -79,9 +82,7 @@ do
                 }
             } while (string.IsNullOrWhiteSpace(postContent));
 
-            var blogs = db.Blogs.ToList();
-
-            var post = new Post { Title = postName, Content = postContent, Blog = blogs.First() };
+            var post = new Post { Title = postName, Content = postContent, BlogId = selectedBlog.BlogId };
 
             db.AddPost(post);
             logger.Info("Post added - {name} to {blog}", postName, name);
@@ -94,6 +95,25 @@ do
     else if (choice == "4")
     {
         // Display all Posts
+        Console.WriteLine("Enter the Blog name you would like to see posts for: ");
+        var blogName = Console.ReadLine();
+
+        var blog = db.Blogs.Include(b => b.Posts).FirstOrDefault(b => b.Name.ToLower() == blogName.ToLower());
+
+        if (blog != null)
+        {
+            int i = 1;
+            foreach (var post in blog.Posts)
+            {
+                Console.Write($"{i}. Blog name: {blogName}, Post title: {post.Title}, Post content: {post.Content}\n");
+                i++;
+            }
+            Console.WriteLine("");
+        }
+        else
+        {
+            Console.WriteLine("Invalid Blog name!");
+        }
     }
     else if (string.IsNullOrEmpty(choice))
     {
